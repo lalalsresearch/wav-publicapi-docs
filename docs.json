@@ -20,7 +20,6 @@
             "group": "API Documentation",
             "pages": [
                 "api-documentation/index/introduction",
-                "api-documentation/conversions/extraction-free-stems-guide",
                 "api-documentation/index/createapiaccount",
                 "api-documentation/index/keystocastle",
                 "api-documentation/index/yourfirstrequest",
@@ -49,32 +48,70 @@
             ]
           },
           {
+            "group": "Audio Upload",
+            "pages": [
+              "api-documentation/upload/audioupload",
+              "api-documentation/endpoint/upload_audio",
+              "api-documentation/endpoint/upload_audio_complete",
+              "api-documentation/endpoint/upload_audio_preprocess"
+            ]
+          },
+          {
             "group": "Features",
             "pages": [
-              "api-documentation/conversions/musicaiv2",
-              "api-documentation/conversions/musicai",
-              "api-documentation/conversions/remix",
-              "api-documentation/conversions/inpaint",
-              "api-documentation/conversions/extend",
-              "api-documentation/conversions/texttospeech",
-              "api-documentation/conversions/soundgenerator",
-              "api-documentation/conversions/extraction",
-              "api-documentation/conversions/voicechanger",
-              "api-documentation/conversions/sing_over_instrumental",
-              "api-documentation/conversions/lyrics_generator",              
-              "api-documentation/conversions/audiotomidi",
-              "api-documentation/conversions/audiocutter",
-              "api-documentation/conversions/audiospeedchanger",
-              "api-documentation/conversions/audiotranscription",
-              "api-documentation/conversions/cover",
-              "api-documentation/conversions/deecho",  
-              "api-documentation/conversions/denoise",
-              "api-documentation/conversions/dereverb",
-              "api-documentation/conversions/extractkeybpm",
-              "api-documentation/conversions/fileconvert",
-              "api-documentation/conversions/audiomastering",
-              "api-documentation/conversions/imagetosong"
-  
+              {
+                "group": "Audio Generation",
+                "expanded": true,
+                "pages": [
+                  "api-documentation/conversions/musicaiv2",
+                  "api-documentation/conversions/musicai",
+                  "api-documentation/conversions/texttospeech",
+                  "api-documentation/conversions/soundgenerator",
+                  "api-documentation/conversions/lyrics_generator"
+                ]
+              },
+              {
+                "group": "Audio Modification",
+                "expanded": true,
+                "pages": [
+                  "api-documentation/conversions/remixv2",
+                  "api-documentation/conversions/remix",
+                  "api-documentation/conversions/cover",
+                  "api-documentation/conversions/inpaint",
+                  "api-documentation/conversions/extend",
+                  "api-documentation/conversions/sing_over_instrumental",
+                  "api-documentation/conversions/voicechanger"
+                ]
+              },
+              {
+                "group": "Stem Splitter",
+                "expanded": true,
+                "pages": [
+                  "api-documentation/conversions/extraction"
+                ]
+              },
+              {
+                "group": "Audio Enhancement",
+                "expanded": true,
+                "pages": [
+                  "api-documentation/conversions/denoise",
+                  "api-documentation/conversions/deecho",
+                  "api-documentation/conversions/dereverb",
+                  "api-documentation/conversions/audiocutter",
+                  "api-documentation/conversions/audiospeedchanger",
+                  "api-documentation/conversions/audiomastering",
+                  "api-documentation/conversions/fileconvert"
+                ]
+              },
+              {
+                "group": "Audio Analysis",
+                "expanded": true,
+                "pages": [
+                  "api-documentation/conversions/extractkeybpm",
+                  "api-documentation/conversions/audiotranscription",
+                  "api-documentation/conversions/audiotomidi"
+                ]
+              }
             ]
           },
           {
@@ -114,11 +151,11 @@
               "api-documentation/endpoint/audio_speed_changer",
               "api-documentation/endpoint/audio_mastering",
               "api-documentation/endpoint/remix",
+              "api-documentation/endpoint/remixv2",
               "api-documentation/endpoint/extend",
               "api-documentation/endpoint/inpaint",
               "api-documentation/endpoint/sing_over_instrumental",
-              "api-documentation/endpoint/lyrics_generator",
-              "api-documentation/endpoint/imagetosong"
+              "api-documentation/endpoint/lyrics_generator"
               
             ]
           }
