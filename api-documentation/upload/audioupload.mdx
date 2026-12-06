@@ -7,7 +7,7 @@ description: Upload an audio file once, then reuse it in Remix V2 with an upload
 **Audio Upload** lets you send an audio file to Wav once, then reuse it by reference. You upload the file directly to storage, and you get back an `upload_id` that you pass to [Remix V2](/api-documentation/conversions/remixv2).
 
 <Info>
-  You need an `upload_id` to use **Remix V2**. [Remix V1](/api-documentation/conversions/remix) still takes `audio_file` or `audio_url` directly.
+  To remix newly uploaded audio with **Remix V2**, you need an `upload_id`. Remix V2 can also remix your own Music AI creations without an upload. [Remix V1](/api-documentation/conversions/remix) still takes `audio_file` or `audio_url` directly.
 </Info>
 
 ---
@@ -116,8 +116,12 @@ fields = result["fields"]
   "upload_id": "upl_x7Kd2mQ...",
   "upload_url": "https://wav.s3.amazonaws.com/",
   "fields": {
-    "key": "publicApiUploads/<user>/9f2c....mp3",
     "Content-Type": "audio/mpeg",
+    "x-amz-checksum-sha256": "...",
+    "key": "publicApiUploads/<user>/9f2c....mp3",
+    "x-amz-algorithm": "AWS4-HMAC-SHA256",
+    "x-amz-credential": "...",
+    "x-amz-date": "20261204T120000Z",
     "policy": "...",
     "x-amz-signature": "..."
   },
@@ -141,8 +145,12 @@ Send the returned `fields` to `upload_url` as `multipart/form-data`, followed by
 
 ```bash cURL
 curl -X POST "<upload_url>" \
+-F "Content-Type=<fields.Content-Type>" \
+-F "x-amz-checksum-sha256=<fields.x-amz-checksum-sha256>" \
 -F "key=<fields.key>" \
--F "Content-Type=audio/mpeg" \
+-F "x-amz-algorithm=<fields.x-amz-algorithm>" \
+-F "x-amz-credential=<fields.x-amz-credential>" \
+-F "x-amz-date=<fields.x-amz-date>" \
 -F "policy=<fields.policy>" \
 -F "x-amz-signature=<fields.x-amz-signature>" \
 -F "file=@/path/to/song.mp3"
@@ -160,7 +168,11 @@ upload.raise_for_status()
 
 </CodeGroup>
 
-Send every entry from `fields`, not only the four shown here.
+<Note>
+  Replace each `<fields.…>` placeholder with the matching value from the `fields` object in the step 1 response. Send every field that response returns, even ones not shown here, such as `x-amz-security-token`. Leave out `x-amz-checksum-sha256` if you didn't send `sha256`. If any field is missing, storage rejects the upload.
+</Note>
+
+A successful upload returns `204 No Content` with an empty body.
 
 ---
 

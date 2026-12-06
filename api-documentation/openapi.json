@@ -856,7 +856,7 @@
               "minLength": 8,
               "maxLength": 128
             },
-            "description": "Optional. Repeating a request with the same key and body returns the remix the first request created and never charges twice."
+            "description": "Optional. Retry a pending request with the same key. After a `409`, use a new key."
           }
         ],
         "requestBody": {
