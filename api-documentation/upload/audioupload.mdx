@@ -1,0 +1,383 @@
+---
+title: Audio Upload Guide
+sidebarTitle: Audio Upload Guide
+description: Upload an audio file once, then reuse it in Remix V2 with an upload_id.
+---
+
+**Audio Upload** lets you send an audio file to Wav once, then reuse it by reference. You upload the file directly to storage, and you get back an `upload_id` that you pass to [Remix V2](/api-documentation/conversions/remixv2).
+
+<Info>
+  To remix newly uploaded audio with **Remix V2**, you need an `upload_id`. Remix V2 can also remix your own Music AI creations without an upload. [Remix V1](/api-documentation/conversions/remix) still takes `audio_file` or `audio_url` directly.
+</Info>
+
+---
+
+## How it works
+
+Uploading takes three steps.
+
+<Steps>
+  <Step title="Reserve the upload">
+    Call `POST /v2/upload_audio` with the file's type and exact size. You get back an `upload_id`, an `upload_url`, and a set of `fields`.
+  </Step>
+  <Step title="Upload the file">
+    Send the file to `upload_url` as `multipart/form-data`. Include every returned field exactly as given, and put the file last under the field name `file`.
+  </Step>
+  <Step title="Complete the upload">
+    Call `POST /v2/upload_audio/{upload_id}/complete`. The API checks the file, and the `upload_id` is then ready to use.
+  </Step>
+</Steps>
+
+
+---
+
+## Endpoints
+
+```http
+POST /v2/upload_audio
+POST /v2/upload_audio/{upload_id}/complete
+POST /v2/upload_audio/{upload_id}/complete/pre-process
+```
+
+Test them in the Explorer: [Reserve upload](/api-documentation/endpoint/upload_audio), [Complete upload](/api-documentation/endpoint/upload_audio_complete), and [Complete and pre-process upload](/api-documentation/endpoint/upload_audio_preprocess).
+
+---
+
+## Step 1: Reserve the upload
+
+### Request parameters
+
+| Parameter         | Type      | Required     | Description                                                                 |
+| ----------------- | --------- | ------------ | --------------------------------------------------------------------------- |
+| `content_type`    | `String`  | ✅ Yes        | Audio MIME type. See the supported types below.                             |
+| `size_bytes`      | `Integer` | ✅ Yes        | Exact file size in bytes. Between 1 KB and 80 MB.                           |
+| `filename`        | `String`  | Optional     | Original filename. Used only as an extension hint.                          |
+| `sha256`          | `String`  | Optional     | SHA-256 of the file (hex or base64). Storage rejects an upload that doesn't match. |
+| `conversion_type` | `String`  | Optional     | Send `REMIX` to check the file against Remix limits when you complete the upload. |
+
+**Supported types:** `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/flac`, `audio/mp4`, `audio/aac`, `audio/aiff`, `audio/x-ms-wma`, `audio/webm`.
+
+> **content-type:** application/json
+
+### Sample request
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.wav.com/api/public/v2/upload_audio" \
+-H "Authorization: <api_key>" \
+-H "Content-Type: application/json" \
+-d '{
+  "filename": "song.mp3",
+  "content_type": "audio/mpeg",
+  "size_bytes": 5242880,
+  "sha256": "<sha256_of_file>"
+}'
+```
+
+```python Python
+import hashlib
+import os
+import requests
+
+BASE = "https://api.wav.com"
+HEADERS = {"Authorization": "<API_KEY>"}
+FILE = "song.mp3"
+
+data = open(FILE, "rb").read()
+
+reserve = requests.post(
+    f"{BASE}/api/public/v2/upload_audio",
+    headers=HEADERS,
+    json={
+        "filename": os.path.basename(FILE),
+        "content_type": "audio/mpeg",  # must match the file type
+        "size_bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    },
+)
+reserve.raise_for_status()
+
+result = reserve.json()
+upload_id = result["upload_id"]
+upload_url = result["upload_url"]
+fields = result["fields"]
+```
+
+</CodeGroup>
+
+
+### Sample response
+
+```json
+{
+  "success": true,
+  "message": "Upload prepared",
+  "upload_id": "upl_x7Kd2mQ...",
+  "upload_url": "https://wav.s3.amazonaws.com/",
+  "fields": {
+    "Content-Type": "audio/mpeg",
+    "x-amz-checksum-sha256": "...",
+    "key": "publicApiUploads/<user>/9f2c....mp3",
+    "x-amz-algorithm": "AWS4-HMAC-SHA256",
+    "x-amz-credential": "...",
+    "x-amz-date": "20261204T120000Z",
+    "policy": "...",
+    "x-amz-signature": "..."
+  },
+  "expires_in_seconds": 900
+}
+```
+
+The signed form expires after `expires_in_seconds` (15 minutes in this example), so upload the file soon after you reserve it.
+
+---
+
+## Step 2: Upload the file
+
+Send the returned `fields` to `upload_url` as `multipart/form-data`, followed by the file. Don't add other form fields, including an ACL. Storage rejects the upload if you do.
+
+<Warning>
+  Send this request to `upload_url`, not to the Wav API. Don't send your `Authorization` header with it.
+</Warning>
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "<upload_url>" \
+-F "Content-Type=<fields.Content-Type>" \
+-F "x-amz-checksum-sha256=<fields.x-amz-checksum-sha256>" \
+-F "key=<fields.key>" \
+-F "x-amz-algorithm=<fields.x-amz-algorithm>" \
+-F "x-amz-credential=<fields.x-amz-credential>" \
+-F "x-amz-date=<fields.x-amz-date>" \
+-F "policy=<fields.policy>" \
+-F "x-amz-signature=<fields.x-amz-signature>" \
+-F "file=@/path/to/song.mp3"
+```
+
+```python Python
+# `fields` and `upload_url` come from the reserve response in step 1
+upload = requests.post(
+    upload_url,
+    data=fields,  # every returned field, exactly as given
+    files={"file": (os.path.basename(FILE), data, "audio/mpeg")},  # no headers: don't send your API key
+)
+upload.raise_for_status()
+```
+
+</CodeGroup>
+
+<Note>
+  Replace each `<fields.…>` placeholder with the matching value from the `fields` object in the step 1 response. Send every field that response returns, even ones not shown here, such as `x-amz-security-token`. Leave out `x-amz-checksum-sha256` if you didn't send `sha256`. If any field is missing, storage rejects the upload.
+</Note>
+
+A successful upload returns `204 No Content` with an empty body.
+
+---
+
+## Step 3: Complete the upload
+
+```http
+POST /v2/upload_audio/{upload_id}/complete
+```
+
+The API checks that the file matches your reservation (size, type, checksum) and that it is audio. If you reserved with `conversion_type=REMIX`, it also checks the Remix limits of **80 MB and 6 minutes**.
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.wav.com/api/public/v2/upload_audio/<upload_id>/complete" \
+-H "Authorization: <api_key>"
+```
+
+```python Python
+done = requests.post(
+    f"{BASE}/api/public/v2/upload_audio/{upload_id}/complete",
+    headers=HEADERS,
+)
+done.raise_for_status()
+print(done.json())
+```
+
+</CodeGroup>
+
+### Sample response
+
+```json
+{
+  "success": true,
+  "message": "Upload ready",
+  "upload_id": "upl_x7Kd2mQ...",
+  "expires_in_seconds": 86400
+}
+```
+
+### Optional: Complete and pre-process
+
+```http
+POST /v2/upload_audio/{upload_id}/complete/pre-process
+```
+
+If you plan to use the file in Remix V2, you can call this endpoint instead of `/complete`. It runs the same check, then starts preparing the file for Remix. A later [Remix V2](/api-documentation/conversions/remixv2) request starts sooner because the file is already in place. The response also includes lyrics transcribed from the audio.
+
+| Query parameter | Type      | Required | Default | Description                                                                 |
+| --------------- | --------- | -------- | ------- | --------------------------------------------------------------------------- |
+| `wait_seconds`  | `Integer` | Optional | `0`     | Seconds to hold the request while preparation finishes, from `0` to `60`.   |
+
+The response includes a `status` and a `phase`:
+
+| `status`     | `phase`        | Meaning                                                  |
+| ------------ | -------------- | -------------------------------------------------------- |
+| `processing` | `pending`      | Queued, not started.                                     |
+| `processing` | `uploading`    | The file is being transferred for processing.            |
+| `processing` | `transcribing` | Lyrics and metadata are being read from the audio.       |
+| `completed`  | `ready`        | Finished. The `upload_id` is usable.                     |
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.wav.com/api/public/v2/upload_audio/<upload_id>/complete/pre-process?wait_seconds=30" \
+-H "Authorization: <api_key>"
+```
+
+```python Python
+done = requests.post(
+    f"{BASE}/api/public/v2/upload_audio/{upload_id}/complete/pre-process",
+    headers=HEADERS,
+    params={"wait_seconds": 30},
+)
+done.raise_for_status()
+print(done.json())
+```
+
+</CodeGroup>
+
+#### Sample response
+
+```json
+{
+  "success": true,
+  "message": "Upload ready",
+  "upload_id": "upl_x7Kd2mQ...",
+  "status": "completed",
+  "phase": "ready",
+  "lyrics": "I drive the long way home...",
+  "expires_in_seconds": 86400
+}
+```
+
+
+You have two ways to wait:
+
+- **Poll:** call the endpoint every few seconds until `status` is `completed`.
+- **Hold the request:** set `wait_seconds` (up to 60) and the call returns as soon as preparation settles. Don't combine this with a tight polling loop.
+
+You don't have to wait. You can call Remix V2 at any phase.
+
+---
+
+## Full example (Python)
+
+This script detects the file type, reserves the upload, uploads the file, and completes it.
+
+```python
+import hashlib
+import requests
+
+BASE = "https://api.wav.com"
+API_KEY = "<API_KEY>"
+FILE = "song.mp3"
+
+HEADERS = {"Authorization": API_KEY}
+
+data = open(FILE, "rb").read()
+
+
+def detect_content_type(b: bytes) -> str:
+    if b[:3] == b"ID3":
+        return "audio/mpeg"
+    if b[0] == 0xFF and b[1] & 0xE0 == 0xE0:
+        return "audio/aac" if b[1] in (0xF0, 0xF1, 0xF8, 0xF9) else "audio/mpeg"
+    if b[:4] == b"RIFF" and b[8:12] == b"WAVE":
+        return "audio/wav"
+    if b[:4] == b"OggS":
+        return "audio/ogg"
+    if b[:4] == b"fLaC":
+        return "audio/flac"
+    if b[:4] == b"FORM" and b[8:12] in (b"AIFF", b"AIFC"):
+        return "audio/aiff"
+    if b[:4] == b"\x1a\x45\xdf\xa3":
+        return "audio/webm"
+    if b[:4] == b"\x30\x26\xb2\x75":
+        return "audio/x-ms-wma"
+    if b[4:8] == b"ftyp":
+        return "audio/mp4"
+    raise SystemExit(f"{FILE} is not a supported audio file")
+
+
+content_type = detect_content_type(data[:16])
+
+# 1. Reserve the upload
+reserve = requests.post(
+    f"{BASE}/api/public/v2/upload_audio",
+    headers=HEADERS,
+    json={
+        "filename": FILE,
+        "content_type": content_type,
+        "size_bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    },
+)
+reserve.raise_for_status()
+result = reserve.json()
+
+upload_id = result["upload_id"]
+
+# 2. Upload straight to storage (no Authorization header)
+upload = requests.post(
+    result["upload_url"],
+    data=result["fields"],
+    files={"file": (FILE, data, content_type)},
+)
+upload.raise_for_status()
+
+# 3. Complete the upload
+done = requests.post(
+    f"{BASE}/api/public/v2/upload_audio/{upload_id}/complete",
+    headers=HEADERS,
+)
+done.raise_for_status()
+
+print("upload_id:", upload_id)
+
+# 4. Use the upload_id in Remix V2
+remix = requests.post(
+    f"{BASE}/api/public/v2/Remix",
+    headers=HEADERS,
+    json={"upload_id": upload_id, "prompt": "Make it sound like Lo-fi with chill beats"},
+)
+print(remix.json())
+```
+
+---
+
+## Limits and expiry
+
+- **Remix input:** up to 80 MB and 6 minutes.
+- **Reservation:** the signed upload form expires after `expires_in_seconds` (returned in step 1).
+- **Verified upload:** stays usable for `expires_in_seconds` (returned in step 3).
+- **Rate limits:** the number of reservations per hour and unfinished uploads per account is limited. Going over returns `429`.
+
+---
+
+## Common errors
+
+* **400 Bad Request** (`BAD_REQUEST`): The `upload_id` is malformed, or the file hasn't been uploaded yet.
+* **401 Unauthorized** (`UNAUTHORIZED_ACCESS`): Missing or invalid API key.
+* **404 Not Found** (`RESOURCE_NOT_FOUND`): The upload doesn't exist, has expired, or belongs to another account.
+* **422 Unprocessable Entity** (`UNPROCESSABLE_CONTENT`): Unsupported content type, size out of range, the file doesn't match what you reserved, it isn't audio, or it's over the Remix limits.
+* **424 Failed Dependency** (`FAILED_DEPENDENCY`): The upload couldn't be prepared or verified.
+* **429 Too Many Requests** (`TOO_MANY_REQUESTS`): You exceeded a rate or upload limit.
+
+See [Handling Errors](/api-documentation/utilities/error) for the error response format and all error codes.

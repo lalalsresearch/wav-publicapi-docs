@@ -1,0 +1,240 @@
+---
+title: 'Remix V2'
+openapi: 'POST /v2/Remix'
+---
+
+<div className="wav-pro-card">
+  <div className="wav-wave" aria-hidden="true"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
+  <div className="wav-hero-badges wav-badges-left">
+    <span className="wav-pro-badge">New</span>
+    <span className="wav-free-chip"><Icon icon="wand-magic-sparkles" iconType="solid" /> Two ways to remix</span>
+  </div>
+  <p className="wav-pro-card-title">The biggest Remix upgrade <span className="wav-gradient-text">has landed</span></p>
+  <p className="wav-pro-card-text">Remix V2 lets you remix a file you uploaded or one of your own Music AI creations. Pass an <code>upload_id</code> or a Music AI <code>task_id</code>, then add a prompt or lyrics to steer the result.</p>
+  <div className="wav-highlight-box">
+    <Icon icon="clock" iconType="solid" color="#16a34a" />
+    <span>Supports audio up to <strong>6 minutes</strong> long</span>
+  </div>
+  <div className="wav-pro-card-actions">
+    <a href="/api-documentation/upload/audioupload" className="wav-btn wav-btn-primary">Read the Audio Upload Guide →</a>
+    <a href="https://wav.com/api-dashboard" className="wav-btn wav-btn-ghost">Get your API Key</a>
+  </div>
+</div>
+
+Remix audio using a prompt and optional lyrics. **Remix V2** takes its input audio **by reference** instead of as a file upload, so you can use bigger files and chain one generation into the next.
+
+<Info>
+  Remix V2 has the same features and pricing as [Remix V1](/api-documentation/conversions/remix). It also supports longer audio: **6 minutes** (up to 80 MB), compared with 4 minutes in Remix V1.
+</Info>
+
+---
+
+## Endpoint
+
+```http
+POST /v2/Remix
+```
+
+---
+
+## Choose your audio input
+
+Send **exactly one** of these. Sending both, or neither, returns `422`.
+
+<CardGroup cols={2}>
+  <Card title="Uploaded audio" icon="upload" href="/api-documentation/upload/audioupload">
+    Pass the `upload_id` you get from the [Audio Upload](/api-documentation/upload/audioupload) flow to remix a file you uploaded.
+  </Card>
+
+  <Card title="Music AI creation" icon="music">
+    Pass `musicai_task_id` and `musicai_conversion_id` from one of your completed generations to remix it.
+  </Card>
+</CardGroup>
+
+### Option 1: Remix an uploaded file
+
+<Steps>
+  <Step title="Reserve the upload">
+    Call `POST /v2/upload_audio`. Set `conversion_type` to `REMIX` to check the file against Remix limits.
+  </Step>
+  <Step title="Upload the file">
+    Send the file to the returned `upload_url`.
+  </Step>
+  <Step title="Complete the upload">
+    Call `POST /v2/upload_audio/{upload_id}/complete/pre-process` so your remix starts sooner. `/complete` also works.
+  </Step>
+  <Step title="Call Remix V2">
+    Pass the `upload_id` to `POST /v2/Remix`.
+  </Step>
+</Steps>
+
+See [Audio Upload](/api-documentation/upload/audioupload) for the full walkthrough.
+
+<Tip>
+  Finishing with `/complete/pre-process` doesn't change this request. Your remix just starts faster, and an upload that hasn't finished preparing never causes an error.
+</Tip>
+
+### Option 2: Remix a Music AI creation
+
+Remix one of your own completed generations by passing its `task_id` as `musicai_task_id` and its `conversion_id_1` or `conversion_id_2` as `musicai_conversion_id`. This gives you the highest-quality remix output.
+
+- Send both fields together. Both must belong to a completed generation you own.
+- Send at least one of `prompt`, `lyrics`, or `gender`.
+- Don't send an `upload_id` with them.
+
+---
+
+## Good to know
+
+- **Minimum length:** input audio must be longer than 10 seconds.
+- **Short humming clips:** a short humming clip as input mostly produces an instrumental. Add `lyrics` if you want a full sung song back.
+- **Pro controls (experimental):** `prompt_intensity`, `ai_influence`, and `uniqueness` are optional, accept values from `0` to `1`, and work best between `0.1` and `0.9`. They are experimental, so their behavior may change.
+
+---
+
+## Try it yourself
+
+Use the [Remix V2 Endpoint Explorer](/api-documentation/endpoint/remixv2) to test this endpoint live.
+
+---
+
+## Request parameters
+
+| Parameter               | Type      | Required | Default | Description                                                                 |
+| ----------------------- | --------- | -------- | ------- | --------------------------------------------------------------------------- |
+| `upload_id`             | `String`  | Optional | -       | Handle from the [Audio Upload](/api-documentation/upload/audioupload) flow. Use this **or** the two `musicai_*` fields. |
+| `musicai_task_id`       | `String`  | Optional | -       | `task_id` of an earlier conversion. Send it with `musicai_conversion_id`.   |
+| `musicai_conversion_id` | `String`  | Optional | -       | `conversion_id_1` or `conversion_id_2` of that conversion.                  |
+| `prompt`                | `String`  | Optional | -       | Describes how the audio should be transformed. Max 1000 characters.         |
+| `lyrics`                | `String`  | Optional | -       | Lyrics to guide vocal generation. Max 5000 characters.                      |
+| `gender`                | `String`  | Optional | -       | Vocal tone. One of: `male`, `female`, `neutral`.                            |
+| `title`                 | `String`  | Optional | -       | Title of the generated music.                                               |
+| `prompt_intensity`      | `Float`   | Optional | adaptive | **Experimental.** Strength of the prompt, from `0` to `1`.                 |
+| `ai_influence`          | `Float`   | Optional | -       | **Experimental.** How much the AI changes the input audio, from `0` to `1`. |
+| `uniqueness`            | `Float`   | Optional | -       | **Experimental.** How distinctive the remix is, from `0` to `1`.            |
+| `voice_id`              | `String`  | Optional | -       | Voice ID for voice conversion after generation.                             |
+| `generate_album_cover`  | `Boolean` | Optional | `true`  | If `true`, generate an album cover for the generated audio.                 |
+| `lyrics_timestamps`     | `Boolean` | Optional | `true`  | If `true`, generate lyric timestamps for the output track.                  |
+| `webhook_url`           | `String`  | Optional | -       | Callback URL for the async response.                                        |
+
+> **content-type:** application/json
+
+
+### Request header
+
+| Header            | Required | Description                                                                 |
+| ----------------- | -------- | --------------------------------------------------------------------------- |
+| `Idempotency-Key` | Optional | A unique string of 8 to 128 printable ASCII characters.                     |
+
+With an `Idempotency-Key`, repeating a request with the same key and body returns the remix the first request created. You are never charged twice. Without the header, every request starts a new remix. See [Retries](#retries) for when to reuse a key and when to use a new one.
+
+> **Max input audio:** 6 minutes and 80 MB. Longer or larger audio returns `422`. It is never trimmed.
+
+---
+
+## Retries
+
+If a request times out or returns `success: false` with `"Request pending reconciliation"`, it's still pending. Retry with the **same key and body**. You won't be charged twice.
+
+`409 Conflict` means the body changed or the original request failed. It doesn't cancel a request that's still running, so retry with the original key and body. Use a new key only if the original failed or you want a separate remix. A new key starts and bills a new remix.
+
+---
+
+## Webhook delivery
+
+When the generation completes, the webhooks match [Remix V1](/api-documentation/conversions/remix#webhook-delivery):
+
+* 2 webhooks with the Remix conversion details (one per version)
+* 2 webhooks with lyrics timestamp data, when `lyrics_timestamps` is `true`
+* 1 webhook with the album cover image, when `generate_album_cover` is `true`
+
+See [Remix V1 webhook payloads](/api-documentation/conversions/remix#webhook-sample-payload) for sample payloads.
+
+---
+
+## Sample request
+
+### cURL
+
+```bash
+curl -X POST "https://api.wav.com/api/public/v2/Remix" \
+-H "accept: application/json" \
+-H "Authorization: <api_key>" \
+-H "Content-Type: application/json" \
+-d '{
+  "upload_id": "upl_x7Kd2mQ...",
+  "prompt": "Make it sound like Lo-fi with chill beats",
+  "lyrics": "It'"'"'s a brand new day",
+  "gender": "female",
+  "webhook_url": "https://example.com/my-webhook"
+}'
+```
+
+### Python
+
+```python
+import requests
+
+url = "https://api.wav.com/api/public/v2/Remix"
+headers = {
+    "Authorization": "<API_KEY>",
+    "Content-Type": "application/json",
+}
+
+payload = {
+    "upload_id": "<UPLOAD_ID>",  # from the Audio Upload flow
+    "prompt": "Make it sound like Lo-fi with chill beats",
+    "lyrics": "It's a brand new day",
+    "gender": "female",
+    "generate_album_cover": True,
+    "lyrics_timestamps": True,
+    "title": "My Generated Track",
+    "webhook_url": "https://example.com/my-webhook",
+}
+
+# Or remix an earlier conversion instead of an upload (send only one source):
+# del payload["upload_id"]
+# payload["musicai_task_id"] = "<TASK_ID>"
+# payload["musicai_conversion_id"] = "<CONVERSION_ID>"
+
+response = requests.post(url, json=payload, headers=headers)
+print(response.json())
+```
+
+---
+
+## Sample response
+
+### Success (200 OK)
+
+```json
+{
+  "success": true,
+  "message": "Remix request submitted successfully",
+  "task_id": "2e70b1bc-0af7-45b2-bca5-5d951bd6a8fb",
+  "conversion_id_1": "64a38c01-d5b9-4ffa-99d1-e38d957e7048",
+  "conversion_id_2": "d12445e4-2605-4c4b-98a0-82efb36ad512",
+  "is_flagged": false,
+  "reason": "",
+  "eta": 300,
+  "status": "IN_QUEUE",
+  "credit_estimate": 0.1,
+  "error_message": "",
+  "error_message_detail": "",
+  "missing_input_fields": "",
+  "predicted_user_intent": ""
+}
+```
+
+---
+
+## Common errors
+
+* **400 Bad Request** (`BAD_REQUEST`): The `upload_id` is malformed, or the upload isn't complete.
+* **402 Payment Required** (`INSUFFICIENT_CREDITS`): Your credit balance is insufficient.
+* **404 Not Found** (`RESOURCE_NOT_FOUND`): The upload or conversion doesn't exist, or doesn't belong to you.
+* **409 Conflict** (`CONFLICT`): The `Idempotency-Key` was reused with a different body, or the request it named already failed. A `409` doesn't cancel a request that is still running. Retry with the original key and body to recover it. Use a new key only if the original explicitly failed. See [Retries](#retries).
+* **422 Unprocessable Entity** (`UNPROCESSABLE_CONTENT`): The audio input is missing or invalid, the audio is over 80 MB or 6 minutes, or the `Idempotency-Key` is malformed.
+* **500 Internal Server Error** (`INTERNAL_SERVER_ERROR`): An error occurred during processing or task queueing.
+
+See [Handling Errors](/api-documentation/utilities/error) for the error response format and all error codes.
