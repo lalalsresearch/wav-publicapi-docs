@@ -53,7 +53,7 @@ Test them in the Explorer: [Reserve upload](/api-documentation/endpoint/upload_a
 | `size_bytes`      | `Integer` | ✅ Yes        | Exact file size in bytes. Between 1 KB and 80 MB.                           |
 | `filename`        | `String`  | Optional     | Original filename. Used only as an extension hint.                          |
 | `sha256`          | `String`  | Optional     | SHA-256 of the file (hex or base64). Storage rejects an upload that doesn't match. |
-| `conversion_type` | `String`  | Optional     | The feature you plan to use the file with, such as `REMIX`. The file is checked against that feature's limits when you complete the upload. |
+| `conversion_type` | `String`  | Optional     | Set to `REMIX` if you plan to use the file with Remix. The file is then checked against Remix limits when you complete the upload. For any other feature, leave this field out. |
 
 **Supported types:** `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/flac`, `audio/mp4`, `audio/aac`, `audio/aiff`, `audio/x-ms-wma`, `audio/webm`.
 
@@ -362,6 +362,13 @@ print(remix.json())
 
 ---
 
+## Limits and expiry
+
+- **Remix input:** up to 80 MB and 6 minutes.
+- **Reservation:** the signed upload form expires after `expires_in_seconds` (returned in step 1).
+- **Verified upload:** stays usable for `expires_in_seconds` (returned in step 3).
+
+---
 
 ## Common errors
 

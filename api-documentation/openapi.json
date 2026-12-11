@@ -632,7 +632,7 @@
                     "enum": [
                       "REMIX"
                     ],
-                    "description": "Optional. The feature you plan to use the file with, such as `REMIX`. The file is checked against that feature's limits when you complete the upload."
+                    "description": "Optional. Set to `REMIX` if you plan to use the file with Remix. For any other feature, leave this field out."
                   }
                 },
                 "required": [
