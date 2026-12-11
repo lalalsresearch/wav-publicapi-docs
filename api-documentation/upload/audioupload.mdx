@@ -53,7 +53,7 @@ Test them in the Explorer: [Reserve upload](/api-documentation/endpoint/upload_a
 | `size_bytes`      | `Integer` | ✅ Yes        | Exact file size in bytes. Between 1 KB and 80 MB.                           |
 | `filename`        | `String`  | Optional     | Original filename. Used only as an extension hint.                          |
 | `sha256`          | `String`  | Optional     | SHA-256 of the file (hex or base64). Storage rejects an upload that doesn't match. |
-| `conversion_type` | `String`  | Optional     | Send `REMIX` to check the file against Remix limits when you complete the upload. |
+| `conversion_type` | `String`  | Optional     | The feature you plan to use the file with, such as `REMIX`. The file is checked against that feature's limits when you complete the upload. |
 
 **Supported types:** `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/flac`, `audio/mp4`, `audio/aac`, `audio/aiff`, `audio/x-ms-wma`, `audio/webm`.
 
@@ -182,7 +182,7 @@ A successful upload returns `204 No Content` with an empty body.
 POST /v2/upload_audio/{upload_id}/complete
 ```
 
-The API checks that the file matches your reservation (size, type, checksum) and that it is audio. If you reserved with `conversion_type=REMIX`, it also checks the Remix limits of **80 MB and 6 minutes**.
+The API checks that the file matches your reservation (size, type, checksum) and that it is audio. If you set `conversion_type`, it also checks the file against that feature's limits. For example, `REMIX` allows up to **80 MB and 6 minutes**.
 
 <CodeGroup>
 
@@ -219,7 +219,7 @@ print(done.json())
 POST /v2/upload_audio/{upload_id}/complete/pre-process
 ```
 
-If you plan to use the file in Remix V2, you can call this endpoint instead of `/complete`. It runs the same check, then starts preparing the file for Remix. A later [Remix V2](/api-documentation/conversions/remixv2) request starts sooner because the file is already in place. The response also includes lyrics transcribed from the audio.
+If you plan to use the file in Remix V2, you can call this endpoint instead of `/complete`. It runs the same check, then starts preparing the file for Remix. A later [Remix V2](/api-documentation/conversions/remixv2) request starts sooner because the file is already in place.
 
 | Query parameter | Type      | Required | Default | Description                                                                 |
 | --------------- | --------- | -------- | ------- | --------------------------------------------------------------------------- |
@@ -362,14 +362,6 @@ print(remix.json())
 
 ---
 
-## Limits and expiry
-
-- **Remix input:** up to 80 MB and 6 minutes.
-- **Reservation:** the signed upload form expires after `expires_in_seconds` (returned in step 1).
-- **Verified upload:** stays usable for `expires_in_seconds` (returned in step 3).
-- **Rate limits:** the number of reservations per hour and unfinished uploads per account is limited. Going over returns `429`.
-
----
 
 ## Common errors
 

@@ -632,7 +632,7 @@
                     "enum": [
                       "REMIX"
                     ],
-                    "description": "Optional. Send `REMIX` to check the file against Remix limits (audio only, up to 80 MB and 6 minutes) when you complete the upload."
+                    "description": "Optional. The feature you plan to use the file with, such as `REMIX`. The file is checked against that feature's limits when you complete the upload."
                   }
                 },
                 "required": [
@@ -815,7 +815,7 @@
                     },
                     "lyrics": {
                       "type": "string",
-                      "description": "Lyrics transcribed from the audio. Empty unless `phase` is `ready`, and also empty for instrumentals."
+                      "description": "Lyrics transcribed from the audio. May be empty."
                     },
                     "expires_in_seconds": {
                       "type": "integer"
@@ -845,7 +845,7 @@
     "/v2/Remix": {
       "post": {
         "summary": "Remix an uploaded file or a prior conversion",
-        "description": "Remix audio using a prompt, lyrics, and/or a voice. Send exactly one audio input: an `upload_id` from the upload flow, or `musicai_task_id` together with `musicai_conversion_id`. Provide at least one of `prompt`, `lyrics`, or `gender`. The audio must be a single file up to 80 MB and 6 minutes.",
+        "description": "Remix audio using a prompt and/or lyrics. Send exactly one audio input: an `upload_id` from the upload flow, or `musicai_task_id` together with `musicai_conversion_id`. Provide at least one of `prompt` or `lyrics`. The audio must be a single file up to 80 MB and 6 minutes.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -856,7 +856,7 @@
               "minLength": 8,
               "maxLength": 128
             },
-            "description": "Optional. Retry a pending request with the same key. After a `409`, use a new key."
+            "description": "Optional. A unique key that prevents duplicate requests. Resending the same key and body returns the original remix without charging again."
           }
         ],
         "requestBody": {
@@ -866,18 +866,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "upload_id": {
-                    "type": "string",
-                    "description": "Handle for audio uploaded through the upload flow. Mutually exclusive with `musicai_task_id` / `musicai_conversion_id`."
-                  },
-                  "musicai_task_id": {
-                    "type": "string",
-                    "description": "`task_id` of a prior conversion to use as input. Send it with `musicai_conversion_id`."
-                  },
-                  "musicai_conversion_id": {
-                    "type": "string",
-                    "description": "`conversion_id_1` or `conversion_id_2` of the prior conversion to use as input."
-                  },
                   "prompt": {
                     "type": "string",
                     "maxLength": 1000,
@@ -889,15 +877,6 @@
                     "maxLength": 5000,
                     "description": "Lyrics to guide vocal generation.",
                     "example": "It's a brand new day"
-                  },
-                  "gender": {
-                    "type": "string",
-                    "enum": [
-                      "male",
-                      "female",
-                      "neutral"
-                    ],
-                    "description": "Voice style for generated vocals."
                   },
                   "title": {
                     "type": "string",
@@ -921,10 +900,6 @@
                     "maximum": 1,
                     "description": "Experimental. How distinctive the remix is (0 to 1)."
                   },
-                  "voice_id": {
-                    "type": "string",
-                    "description": "Voice ID for voice conversion after generation."
-                  },
                   "generate_album_cover": {
                     "type": "boolean",
                     "default": true,
@@ -940,7 +915,33 @@
                     "description": "Callback URL for async results.",
                     "example": "https://example.com/my-webhook"
                   }
-                }
+                },
+                "oneOf": [
+                  {
+                    "title": "Option 1: upload_id",
+                    "properties": {
+                      "upload_id": {
+                        "type": "string",
+                        "description": "Handle from the upload flow."
+                      }
+                    },
+                    "required": ["upload_id"]
+                  },
+                  {
+                    "title": "Option 2: Music AI creation",
+                    "properties": {
+                      "musicai_task_id": {
+                        "type": "string",
+                        "description": "`task_id` of a prior conversion to use as input."
+                      },
+                      "musicai_conversion_id": {
+                        "type": "string",
+                        "description": "`conversion_id_1` or `conversion_id_2` of the prior conversion."
+                      }
+                    },
+                    "required": ["musicai_task_id", "musicai_conversion_id"]
+                  }
+                ]
               }
             }
           }
@@ -1012,6 +1013,110 @@
                   "error_message_detail": "",
                   "missing_input_fields": "",
                   "predicted_user_intent": ""
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "error_code": "INSUFFICIENT_CREDITS",
+                  "message": ""
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Check `message` to tell the two cases apart. `Idempotency-Key conflicts with request`: the key was reused with a different body. Resend the original body with the original key to recover the existing remix, or use a new key to send the new body. `The previous request failed; use a new Idempotency-Key`: the original remix failed. Retry with a new key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "error_code": "HTTP_ERROR",
+                  "message": ""
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "error_code": "UNPROCESSABLE_CONTENT",
+                  "message": ""
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "error_code": "INTERNAL_SERVER_ERROR",
+                  "message": ""
                 }
               }
             }
