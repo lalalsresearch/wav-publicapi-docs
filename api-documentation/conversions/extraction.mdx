@@ -3,26 +3,6 @@ title: 'Extraction'
 openapi: 'POST /v2/Extraction'
 ---
 
-<div className="wav-pro-card">
-  <div className="wav-hero-badges wav-badges-left">
-    <span className="wav-pro-badge">No Cost November</span>
-    <span className="wav-free-chip"><Icon icon="gift" iconType="solid" /> Nov 1 – Nov 30 (UTC)</span>
-  </div>
-  <p className="wav-pro-card-title">Split everything, <span className="wav-gradient-text">pay nothing</span></p>
-  <p className="wav-pro-card-text">Throughout November, every extraction you send with <code>stem_preset</code> is free on paid plans. Pick <code>2_stems</code> or <code>6_stems</code> and pull vocals, instrumental, drums, bass, piano, and guitar out of any track at no cost.</p>
-  <div className="wav-stats">
-    <div className="wav-stat"><span className="wav-stat-value">$0</span><span className="wav-stat-label">per preset request</span></div>
-    <div className="wav-stat"><span className="wav-stat-value">20</span><span className="wav-stat-label">free stems/ hour</span></div>
-    <div className="wav-stat"><span className="wav-stat-value">100</span><span className="wav-stat-label">free stems / day</span></div>
-    <div className="wav-stat"><span className="wav-stat-value">6</span><span className="wav-stat-label">stems per request</span></div>
-  </div>
-  <div className="wav-pro-card-actions">
-    <a href="/api-documentation/conversions/extraction-free-stems-guide" className="wav-btn wav-btn-primary">Read the integration guide →</a>
-    <a href="https://wav.com/api-dashboard" className="wav-btn wav-btn-ghost">Get your API Key</a>
-    <p className="wav-free-note">Applies to requests that use <code>stem_preset</code> from paid plans. Requests that list <code>stems</code>, Free plan requests, and requests past the hourly or daily limit are charged at the usual <a href="/api-documentation/index/pricing#stem-splitter-features-pricing">stem splitter rates</a>.</p>
-  </div>
-</div>
-
 Extract vocals, instrumentals, or other stems from an audio file or URL, with optional preprocessing. 
 
 ---
@@ -42,7 +22,7 @@ Use this endpoint to extract stems like vocals, drums, guitar, or more from an a
 | ----------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------- |
 | `audio_url`             | `string`     | Optional | YouTube link of the track. For any other audio, send `audio_file`. Either `audio_url` or `audio_file` must be provided. |
 | `audio_file`            | `File` | Optional | Audio file to upload and process. For a file hosted at a URL, download it and upload it here. Either `audio_url` or `audio_file` must be provided. |
-| `stem_preset`           | `string`     | Optional | Quick preset instead of `stems`: `2_stems` or `6_stems`. See [Stem presets](#stem-presets). Free on paid plans in November 2026. |
+| `stem_preset`           | `string`     | Optional | Quick preset instead of `stems`: `2_stems` or `6_stems`. See [Stem presets](#stem-presets). |
 | `stems`                 | `string`     | Optional | JSON string list of required stems. e.g., `["vocals", "drums"]`. Required unless you send `stem_preset`. See all options below. |
 | `preprocessing_options` | `string`     | Optional | JSON string list of preprocessing options. e.g., `["Denoise"]`. See all options below.      |
 | `eco_mode`              | `boolean`    | Optional | Enable eco mode for faster parallel extraction. Default: `false`. |
@@ -66,10 +46,6 @@ Use `stem_preset` to request a common split without listing stems. The preset re
 | `6_stems` | `vocals`, `instrumental`, `piano`, `bass`, `drums`, `guitar` | Full band breakdowns, practice tracks, sampling |
 
 You can combine a preset with `preprocessing_options` and `eco_mode`. The webhook returns one URL per stem, exactly as a `stems` request does.
-
-<Tip>
-  **Free in November 2026.** From Nov 1 00:00 to Nov 30 23:59:59 UTC, preset requests from paid plans are free, up to **20 stems per clock hour** and **100 stems per day** (UTC). The response tells you whether a request was free and how many free stems you have left. See the [free stem presets guide](/api-documentation/conversions/extraction-free-stems-guide) to get the most out of it.
-</Tip>
 
 ---
 
@@ -153,7 +129,7 @@ Sample Output : Instrumental
 
 ### cURL with a stem preset
 
-Free on paid plans during November 2026. Upload the track as `audio_file`, or send a YouTube link as `audio_url`.
+Upload the track as `audio_file`, or send a YouTube link as `audio_url`.
 
 <CodeGroup>
 
@@ -203,7 +179,7 @@ headers = {
 
 data = {
     "stems": json.dumps(["vocals", "drums"]),
-    # Or use a preset instead of "stems" (free on paid plans in November 2026):
+    # Or use a preset instead of "stems":
     # "stem_preset": "2_stems",
     "preprocessing_options": json.dumps(["Denoise"]),
     "eco_mode": False,
@@ -246,24 +222,6 @@ print(response.json())
   "free_generations_remaining_hour": null,
   "free_generations_remaining_day": null,
   "free_quota_resets_at": null
-}
-```
-
-### Success, free under the November promotion (200 OK)
-
-```json
-{
-  "success": true,
-  "task_id": "5b0e6f1c-2d7a-4f63-9a51-3c8e2b7d9f10",
-  "conversion_id": "a41c9e57-0b3d-4c2e-8f6a-7d1e5b2c9a84",
-  "eta": 147,
-  "credit_estimate": 0.0,
-  "message": "Message published to queue",
-  "status": "IN_QUEUE",
-  "is_free_promo": true,
-  "free_generations_remaining_hour": 14,
-  "free_generations_remaining_day": 94,
-  "free_quota_resets_at": "2026-11-03T15:00:00Z"
 }
 ```
 
