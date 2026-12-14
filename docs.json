@@ -67,7 +67,8 @@
                   "api-documentation/conversions/musicai",
                   "api-documentation/conversions/texttospeech",
                   "api-documentation/conversions/soundgenerator",
-                  "api-documentation/conversions/lyrics_generator"
+                  "api-documentation/conversions/lyrics_generator",
+                  "api-documentation/conversions/imagetosong"
                 ]
               },
               {
@@ -155,7 +156,8 @@
               "api-documentation/endpoint/extend",
               "api-documentation/endpoint/inpaint",
               "api-documentation/endpoint/sing_over_instrumental",
-              "api-documentation/endpoint/lyrics_generator"
+              "api-documentation/endpoint/lyrics_generator",
+              "api-documentation/endpoint/imagetosong"
               
             ]
           }

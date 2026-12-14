@@ -632,7 +632,7 @@
                     "enum": [
                       "REMIX"
                     ],
-                    "description": "Optional. Set to `REMIX` if you plan to use the file with Remix. For any other feature, leave this field out."
+                    "description": "Optional. `REMIX` is the only accepted value. Set it if you plan to use the file with Remix V2. When you complete the upload, the file is then also checked against the Remix limits of 80 MB and 6 minutes, so a file over the limits fails there instead of at Remix V2. For any other use, leave this field out."
                   }
                 },
                 "required": [
@@ -5049,6 +5049,227 @@
     "security": [
       {
         "ApiKeyAuth": []
+      }
+    ]
+  }
+},
+
+"/v1/image_to_song": {
+  "post": {
+    "summary": "Generate a Song from an Image",
+    "description": "Generate a song from an image by analyzing it and creating music based on visual content. The process can optionally include custom lyrics, voice conversion, and various musical parameters.",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "multipart/form-data": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "image_file": {
+                "type": "string",
+                "format": "binary",
+                "description": "Image file to upload and analyze. Supported formats: JPEG, PNG, GIF, BMP, WEBP."
+              },
+              "image_url": {
+                "type": "string",
+                "description": "URL of the image to analyze. Either this or image_file must be provided."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Additional prompt to guide the song generation from the image.",
+                "maxLength": 1000,
+                "example": "Generate a relaxing acoustic track inspired by this scene."
+              },
+              "lyrics": {
+                "type": "string",
+                "description": "Custom lyrics to include in the generated audio.",
+                "maxLength": 5000,
+                "example": "Let the colors of the sunset fill your heart."
+              },
+              "negative_tags": {
+                "type": "string",
+                "description": "Tags or themes to avoid in the song.",
+                "example": "no heavy metal, avoid loud drums"
+              },
+              "make_instrumental": {
+                "type": "boolean",
+                "description": "Generate instrumental output only. Lyrics will be ignored.",
+                "default": false
+              },
+              "vocal_only": {
+                "type": "boolean",
+                "description": "Generate vocal-only output.",
+                "default": false
+              },
+              "key": {
+                "type": "string",
+                "description": "Musical key for the song.",
+                "example": "C major"
+              },
+              "bpm": {
+                "type": "integer",
+                "description": "Beats per minute for the song tempo. Defaults to 0 (auto-selected).",
+                "default": 0
+              },
+              "webhook_url": {
+                "type": "string",
+                "description": "Optional callback URL for async processing results.",
+                "example": "https://example.com/webhook"
+              },
+              "voice_id": {
+                "type": "string",
+                "description": "Voice ID for converting the generated audio. Cannot be used with vocal_only mode."
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "image_file"
+                ]
+              },
+              {
+                "required": [
+                  "image_url"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Successfully initiated image-to-song task",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "task_id": {
+                  "type": "string"
+                },
+                "conversion_id_1": {
+                  "type": "string"
+                },
+                "conversion_id_2": {
+                  "type": "string"
+                },
+                "eta": {
+                  "type": "integer",
+                  "description": "Estimated processing time in seconds"
+                },
+                "credit_estimate": {
+                  "type": "number",
+                  "format": "float"
+                }
+              },
+              "example": {
+                "success": true,
+                "message": "Message Published To Queue",
+                "task_id": "task_12345",
+                "conversion_id_1": "conv_12345",
+                "conversion_id_2": "conv_54321",
+                "eta": 300,
+                "credit_estimate": 150.5
+              }
+            }
+          }
+        }
+      },
+      "402": {
+        "description": "Payment Required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "error_code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            },
+            "example": {
+              "success": false,
+              "error_code": "INSUFFICIENT_CREDITS",
+              "message": ""
+            }
+          }
+        }
+      },
+      "422": {
+        "description": "Unprocessable Entity",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "error_code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            },
+            "example": {
+              "success": false,
+              "error_code": "UNPROCESSABLE_CONTENT",
+              "message": ""
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal Server Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "error_code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            },
+            "example": {
+              "success": false,
+              "error_code": "INTERNAL_SERVER_ERROR",
+              "message": ""
+            }
+          }
+        }
+      }
+    },
+    "security": [
+      {
+        "ApiKeyAuth": []
+      }
+    ],
+    "x-codeSamples": [
+      {
+        "lang": "Python",
+        "source": "import requests\n\nurl = \"https://api.wav.com/api/public/v1/image_to_song\"\nheaders = {\"Authorization\": \"<API_KEY>\"}\ndata = {\n    \"image_url\": \"<YOUR_IMAGE_URL>\",\n    \"prompt\": \"Generate a relaxing acoustic track inspired by this scene.\",\n    \"lyrics\": \"Let the colors of the sunset fill your heart.\",\n    \"make_instrumental\": False,\n    \"vocal_only\": False,\n    \"key\": \"C major\",\n    \"bpm\": 120,\n    \"webhook_url\": \"https://example.com/webhook\",\n    \"voice_id\": \"voice_123\"\n}\n\n# Option 1: Using image URL\nresponse = requests.post(url, headers=headers, data=data)\nprint(response.json())\n\n# Option 2: Uploading a local image file\n# with open(\"image.png\", \"rb\") as f:\n#     files = {\"image_file\": f}\n#     response = requests.post(url, headers=headers, data=data, files=files)\n#     print(response.json())"
       }
     ]
   }
