@@ -203,5 +203,11 @@
     "light": "#FFFFFF",
     "dark": "#0A0C0D"
   }
-}
+},
+"redirects": [
+  {
+    "source": "/api-documentation/conversions/extraction-free-stems-guide",
+    "destination": "/api-documentation/conversions/extraction#stem-presets"
+  }
+]
 }
