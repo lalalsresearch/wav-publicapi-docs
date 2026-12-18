@@ -98,6 +98,21 @@
   margin: 0 0 18px;
 }
 
+.wav-hero-lead {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--mg-green-text);
+  margin-bottom: 4px;
+}
+
+.wav-hero-detail {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--mg-text-muted);
+}
+
 .wav-pills {
   display: flex;
   flex-wrap: wrap;
@@ -358,6 +373,14 @@
     font-size: 0.92rem;
   }
 
+  .wav-hero-lead {
+    font-size: 1rem;
+  }
+
+  .wav-hero-detail {
+    font-size: 0.85rem;
+  }
+
   .wav-btn {
     padding: 9px 16px;
     font-size: 0.8rem;
@@ -463,9 +486,36 @@
   margin-bottom: 14px;
 }
 
+.wav-hero-badges > * { margin: 0; }
+
 .wav-hero-badges .wav-live { margin-bottom: 0; }
 
+.wav-hero-badges .wav-pro-badge,
+.wav-hero-badges .wav-free-chip {
+  box-sizing: border-box;
+  height: 26px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wav-free-chip svg,
+.wav-free-chip i {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  vertical-align: middle;
+}
+
 .wav-badges-left { justify-content: flex-start; }
+
+.wav-hero-badges.wav-badges-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
 
 .wav-pro-badge {
   display: inline-flex;
@@ -609,6 +659,26 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 18px;
+}
+
+.wav-highlight-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--mg-green-border);
+  border-left: 4px solid var(--mg-accent);
+  background: var(--mg-green-soft);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--mg-text);
+}
+
+.wav-highlight-box strong {
+  color: var(--mg-green-text);
+  font-weight: 800;
 }
 
 @media (max-width: 640px) {
