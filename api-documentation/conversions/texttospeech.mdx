@@ -1,7 +1,30 @@
 ---
 title: 'Text To Speech'
+description: 'Convert text into realistic speech. Supports up to 2,000 characters per request.'
 openapi: 'POST /v1/TextToSpeech'
 ---
+
+<div className="wav-pro-card">
+  <div className="wav-wave" aria-hidden="true"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
+  <div className="wav-hero-badges wav-badges-left">
+    <span className="wav-pro-badge">Upgraded</span>
+    <span className="wav-free-chip"><Icon icon="gift" iconType="solid" /> 50 free per day in January</span>
+  </div>
+  <p className="wav-pro-card-title">Our highest-quality voices <span className="wav-gradient-text">yet</span></p>
+  <p className="wav-pro-card-text">Text to Speech now sounds more human than ever. Add <a href="#expression-tags">expression tags</a> like <code>[angry]</code> or <code>[slow voice]</code> to your <code>text</code> to direct how each line is delivered, with up to 2,000 characters per request.</p>
+  <div className="wav-highlight-box">
+    <Icon icon="gift" iconType="solid" color="#16a34a" />
+    <span>Your first <strong>50 requests each day are free</strong> from January 1 to January 31, 2027, for up to <strong>1,000 characters</strong> per request</span>
+  </div>
+  <div className="wav-pro-card-actions">
+    <a href="#sample-output" className="wav-btn wav-btn-primary">Give it a listen →</a>
+    <a href="https://wav.com/api-dashboard" className="wav-btn wav-btn-ghost">Get your API Key</a>
+  </div>
+</div>
+
+<Note>
+  The free offer covers requests of up to 1,000 characters. If your `text` is longer than 1,000 characters, you're charged at the standard rate on the [Pricing](/api-documentation/index/pricing) page.
+</Note>
 
 Convert any given text into realistic speech using your chosen voice and gender.
 
@@ -25,10 +48,36 @@ Use this endpoint to initiate a new text-to-speech audio generation.
 
 ## Sample Output
 
-Prompt: When I think of superheroes I think of super humans. I think of Superman, Wolverine and Wonder Woman. Usually they have a cape, or a mask to hide their face just in case. They have X-ray vision and super-human strength. Some can even breathe in outer space. They fly around a while, but always come back to keep our cities safe. They’re here to save humanity from itself. It’s a metaphor for how we look outside ourselves for help, and while the fantasies are fun, I choose to look for me and you.
-<audio controls="1" controlslist="nodownload nofullscreen noremoteplayback" src="https://lalals.s3.amazonaws.com/projects/f1970224-ab06-4aa6-a832-0f3fd23212b7.mp3">Your browser does not support the audio playback.</audio>
+This sample uses [expression tags](#expression-tags) to switch between a narrator, an angry lion, and a frightened mouse.
 
-<a href="https://lalals.s3.amazonaws.com/projects/f1970224-ab06-4aa6-a832-0f3fd23212b7.wav" target="_blank">Download Audio</a>
+```text
+[dramatic storytelling voice]
+
+One sunny afternoon, a tiny mouse accidentally ran across a sleeping lion's nose!
+
+[angry, deep, booming voice] ROARRR! WHO DARES DISTURB MY SLEEP?!
+
+[frightened, trembling voice] P-please, Your Majesty! Don't eat me! Maybe someday, I can help you!
+
+[laughing] The lion burst into laughter. YOU? Help ME? That's the funniest thing I've ever heard!
+
+But he decided to let the little mouse go.
+
+A few days later, the mighty lion got trapped in a hunter's net!
+
+[desperate, roaring voice] HELP! SOMEBODY HELP ME!
+
+Suddenly, a tiny voice called out, Don't worry! I'm coming!
+
+It was the mouse! [determined voice] With his tiny teeth, he chewed through the ropes until... SNAP! The lion was free!
+
+[soft, warm, emotional voice] The lion looked at the little mouse and whispered, I was wrong about you. Even the smallest friend can have the biggest heart.
+```
+
+Output:
+<audio controls="1" controlslist="nodownload nofullscreen noremoteplayback" src="https://cdn1.musicgpt.com/conversions/api/tts/bf1db136-0491-4ea5-ad1a-0ebc3ed0402f/bf1db136-0491-4ea5-ad1a-0ebc3ed0402f.mp3">Your browser does not support the audio playback.</audio>
+
+<a href="https://cdn1.musicgpt.com/conversions/api/tts/bf1db136-0491-4ea5-ad1a-0ebc3ed0402f/bf1db136-0491-4ea5-ad1a-0ebc3ed0402f.mp3" target="_blank">Download Audio</a>
 
 ---
 
@@ -42,14 +91,28 @@ Visit the [TextToSpeech Endpoint Explorer](/api-documentation/endpoint/TextToSpe
 
 | Parameter      | Type    | Required | Description                                      |
 |----------------|---------|----------|--------------------------------------------------|
-| `text`         | String  | Yes      | The text content to convert to speech            |
+| `text`         | String  | Yes      | The text content to convert to speech. Maximum **2,000 characters**, counted after leading and trailing whitespace is trimmed. Longer text returns a `422` error. Can include [expression tags](#expression-tags). |
 | `voice_id`     | String  | Optional      | Voice ID of the artist. Visit [Get Voices by Name](/api-documentation/endpoint/searchVoices) to get voice_id.   |
 | `sample_audio_url`  | String  | Optional       | URL of Voice you want.   |
+| `sample_upload_id`  | String  | Optional       | A completed `upload_id` from the [Audio Upload](/api-documentation/upload/audioupload) flow (`POST /api/public/v2/upload_audio`) to use as the sample audio. Takes priority over `sample_audio_url`. |
 | `gender`       | String  | Yes      | Gender of the voice ("male", "female")           |
 | `webhook_url`  | String  | No       | URL to receive a callback with generated audio   |
 
 > **content-type:** application/json
 
+---
+
+## Expression tags
+
+Add expression tags in square brackets inside your `text` to control how the voice delivers a line. Place a tag right before the words it applies to.
+
+```json
+{
+  "text": "[slow voice] I have been waiting all day. [angry] Why didn't you call me?"
+}
+```
+
+Tags count toward the 2,000-character limit.
 
 
 ---
@@ -69,6 +132,7 @@ headers = {
 
 payload = {
     "text": "Welcome to Wav! This is a sample text-to-speech generation.",
+    "sample_upload_id": "<YOUR_UPLOAD_ID>",  # from the Audio Upload flow; takes priority over sample_audio_url
     "sample_audio_url": "<YOUR_AUDIO_URL>",
     "voice_id": "e1cb7380-e3db-433a-b186-a996d7545986",
     "gender": "female",
@@ -120,9 +184,31 @@ Once audio is ready, your webhook will receive:
 
 ## Error Codes
 
-- **402 Payment Required** (`INSUFFICIENT_CREDITS`): (`INSUFFICIENT_CREDITS`): Not enough credits to process the request.
-- **422 Unprocessable Entity** (`UNPROCESSABLE_CONTENT`): (`UNPROCESSABLE_CONTENT`): Invalid or missing fields.
-- **500 Internal Server Error** (`INTERNAL_SERVER_ERROR`): (`INTERNAL_SERVER_ERROR`): Server-side failure during processing.
+- **402 Payment Required** (`INSUFFICIENT_CREDITS`): Not enough credits to process the request.
+- **422 Unprocessable Entity** (`UNPROCESSABLE_CONTENT`): Invalid or missing fields.
+- **422 Unprocessable Entity** (`string_too_long`): `text` is longer than 2,000 characters. See the example below.
+- **500 Internal Server Error** (`INTERNAL_SERVER_ERROR`): Server-side failure during processing.
+
+If your `text` is longer than 2,000 characters, the request fails with a `422` response like this one. Shorten the text, or split it across several requests.
+
+```json 422 text too long
+{
+  "detail": [
+    {
+      "type": "string_too_long",
+      "loc": ["body", "text"],
+      "msg": "String should have at most 2000 characters",
+      "input": "Once upon a time, in a city made of sound...",
+      "ctx": {
+        "max_length": 2000
+      },
+      "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+    }
+  ]
+}
+```
+
+The `input` field echoes the full `text` you sent. It's shortened here.
 
 See [Handling Errors](/api-documentation/utilities/error) for the error response format and all error codes.
 

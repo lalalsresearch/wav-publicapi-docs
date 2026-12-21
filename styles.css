@@ -91,6 +91,59 @@
   color: var(--wav-text);
 }
 
+/* Space between the hero badges and the main headline */
+.wav-hero-badges + .wav-hero-title {
+  margin-top: 18px;
+}
+
+/* Second big headline in a hero, below the pills */
+.wav-hero-title-free {
+  margin: 32px 0 0;
+}
+
+/* Hero bottom row: copy on the left half, call to action on the right half */
+.wav-hero-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.wav-hero-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--wav-text);
+}
+
+.wav-hero-panel-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--wav-text-muted);
+}
+
+.wav-hero-panel-btn {
+  justify-self: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .wav-hero-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .wav-hero-panel-btn {
+    justify-self: stretch;
+    justify-content: center;
+  }
+}
+
 .wav-hero-sub {
   font-size: 1.05rem;
   font-weight: 600;
@@ -736,6 +789,12 @@
 
 .wav-mini-banner-link:hover {
   text-decoration: underline;
+}
+
+/* Chip that sits at the start of a line of text, so the text follows on the same line */
+.wav-free-chip-inline {
+  margin-right: 8px;
+  vertical-align: middle;
 }
 
 /* ---------- Promo card details ---------- */

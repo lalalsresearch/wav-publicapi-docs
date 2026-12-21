@@ -1,14 +1,10 @@
 ---
 title: Audio Upload Guide
 sidebarTitle: Audio Upload Guide
-description: Upload an audio file once, then reuse it in Remix V2 with an upload_id.
+description: Upload an audio file once, then reuse it across features with an upload_id.
 ---
 
-**Audio Upload** lets you send an audio file to Wav once, then reuse it by reference. You upload the file directly to storage, and you get back an `upload_id` that you pass to [Remix V2](/api-documentation/conversions/remixv2).
-
-<Info>
-  To remix newly uploaded audio with **Remix V2**, you need an `upload_id`. Remix V2 can also remix your own Music AI creations without an upload. [Remix V1](/api-documentation/conversions/remix) still takes `audio_file` or `audio_url` directly.
-</Info>
+**Audio Upload** lets you send an audio file to Wav once, then reuse it by reference. You upload the file directly to storage, and you get back an `upload_id` that you pass to any endpoint that accepts an upload.
 
 ---
 
@@ -27,6 +23,8 @@ Uploading takes three steps.
     Call `POST /v2/upload_audio/{upload_id}/complete`. The API checks the file, and the `upload_id` is then ready to use.
   </Step>
 </Steps>
+
+See the [full upload example](#full-upload-example) for all three steps in one script.
 
 
 ---
@@ -277,7 +275,60 @@ You don't have to wait. You can call Remix V2 at any phase.
 
 ---
 
-## Full example (Python)
+<div id="full-upload-example" />
+
+## Full example (Python): Get an upload_id
+
+This script reserves the upload, uploads the file, and completes it. It prints an `upload_id` that you can pass to any endpoint that accepts an upload.
+
+```python
+import hashlib
+import os
+import requests
+
+BASE = "https://api.wav.com"
+HEADERS = {"Authorization": "<API_KEY>"}
+FILE = "song.mp3"
+CONTENT_TYPE = "audio/mpeg"  # must match the file type
+
+data = open(FILE, "rb").read()
+
+# 1. Reserve the upload
+reserve = requests.post(
+    f"{BASE}/api/public/v2/upload_audio",
+    headers=HEADERS,
+    json={
+        "filename": os.path.basename(FILE),
+        "content_type": CONTENT_TYPE,
+        "size_bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    },
+)
+reserve.raise_for_status()
+result = reserve.json()
+upload_id = result["upload_id"]
+
+# 2. Upload straight to storage (no Authorization header)
+upload = requests.post(
+    result["upload_url"],
+    data=result["fields"],
+    files={"file": (os.path.basename(FILE), data, CONTENT_TYPE)},
+)
+upload.raise_for_status()
+
+# 3. Complete the upload
+done = requests.post(
+    f"{BASE}/api/public/v2/upload_audio/{upload_id}/complete",
+    headers=HEADERS,
+)
+done.raise_for_status()
+
+print("upload_id:", upload_id)
+```
+
+---
+
+## Full example (Python): Remix V2
 
 This script detects the file type, reserves the upload, uploads the file, and completes it.
 

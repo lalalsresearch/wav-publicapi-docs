@@ -1703,7 +1703,7 @@
 "/v1/TextToSpeech": {
   "post": {
     "summary": "Convert text to speech using a specified voice",
-    "description": "Synthesize speech from text with voice and gender customization, plus optional webhook callback.  \nGive priority to the sample audio first, then to the voice ID, and lastly to gender.",
+    "description": "Synthesize speech from text with voice and gender customization, plus optional webhook callback.  \nGive priority to the sample audio first (`sample_upload_id`, then `sample_audio_url`), then to the voice ID, and lastly to gender.",
     "requestBody": {
       "required": true,
       "content": {
@@ -1713,13 +1713,13 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text to convert to speech",
-                "example": "Hello, this is a sample text to speech conversion."
+                "maxLength": 2000,
+                "description": "Text to convert to speech, up to 2000 characters. Add expression tags in square brackets, such as [angry] or [slow voice], to control the delivery.",
+                "example": "[slow voice] Hello, this is a sample text to speech conversion."
               },
               "voice_id": {
                 "type": "string",
-                "description": "Voice model ID",
-                "example": "e1cb7380-e3db-433a-b186-a996d7545986"
+                "description": "Voice model ID"
               },
               "gender": {
                 "type": "string",
@@ -1731,6 +1731,11 @@
                 "description":"An audio URL containing a voice sample of the target speaker without music or overlapping voices. Recommended over voice_id for better output quality.",
                 "example":"<YOUR_AUDIO_URL>"
               },
+              "sample_upload_id": {
+                "type": "string",
+                "description": "A completed `upload_id` from `POST /api/public/v2/upload_audio` to use as the sample audio. Takes priority over `sample_audio_url`.",
+                "example": "upl_x7Kd2mQ..."
+              },
               "webhook_url": {
                 "type": "string",
                 "description": "Callback URL for async processing",
@@ -1738,11 +1743,7 @@
 
               }
             },
-            "required": ["text"],
-            "anyOf": [
-                { "required": ["sample_audio_url"] },
-                { "required": ["voice_id"] }
-              ]
+            "required": ["text"]
           }
         }
       }
@@ -1810,18 +1811,62 @@
   "content": {
     "application/json": {
       "schema": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
+        "oneOf": [
+          {
+            "title": "Error",
+            "type": "object",
+            "required": ["error_code"],
+            "properties": {
+              "success": {
+                "type": "boolean"
+              },
+              "error_code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
           },
-          "error_code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
+          {
+            "title": "Validation error",
+            "type": "object",
+            "required": ["detail"],
+            "properties": {
+              "detail": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "loc": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          { "type": "string" },
+                          { "type": "integer" }
+                        ]
+                      }
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "input": {},
+                    "ctx": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
-        }
+        ]
       },
       "example": {
         "success": false,
