@@ -13,8 +13,8 @@ openapi: 'POST /v1/TextToSpeech'
   <p className="wav-pro-card-title">Our highest-quality voices <span className="wav-gradient-text">yet</span></p>
   <p className="wav-pro-card-text">Text to Speech now sounds more human than ever. Add <a href="#expression-tags">expression tags</a> like <code>[angry]</code> or <code>[slow voice]</code> to your <code>text</code> to direct how each line is delivered, with up to 2,000 characters per request.</p>
   <div className="wav-highlight-box">
-    <Icon icon="gift" iconType="solid" color="#16a34a" />
-    <span>Your first <strong>50 requests each day are free</strong> from January 1 to January 31, 2027, for up to <strong>1,000 characters</strong> per request</span>
+    <Icon icon="gift" iconType="solid" />
+    <span>Your first <strong>50 requests each day are free</strong>, up to <strong>10 per hour</strong> (UTC), from January 1 to January 31, 2027, for up to <strong>1,000 characters</strong> per request</span>
   </div>
   <div className="wav-pro-card-actions">
     <a href="#sample-output" className="wav-btn wav-btn-primary">Give it a listen →</a>
@@ -81,6 +81,148 @@ Output:
 
 ---
 
+## Top voices
+
+Don't want to upload your own sample? Pick one of our most-used voices. Press play to hear it, then select it to get a request that already points at that voice.
+
+export const TopVoices = () => {
+  const base = 'https://cdn1.musicgpt.com/voice-registry-public/';
+  const voices = [
+    { name: 'TikTok Female Narrator', tag: 'Narration', gender: 'female', path: '07a8fea6-097b-5ede-b4fd-0eef40bcf9ad/assets/c7847f86-e48d-5022-b980-0e691eb72dc8' },
+    { name: 'News Reporter', tag: 'Broadcast', gender: 'male', path: '4f050400-827c-5753-bf25-ba59d8a57921/assets/f810805b-df9a-5e62-a412-864bd401f323' },
+    { name: 'Documentary Voice Male', tag: 'Narration', gender: 'male', path: '5ec62d45-7a27-5c06-ae16-c6a0c3d2b64d/assets/5f3f663b-e04f-51e8-baa9-0a15d1c0b713' },
+    { name: 'TikTok Male Voice 1', tag: 'Social', gender: 'male', path: '66cd81fc-4a24-5067-a0ae-537069086c03/assets/3f2f63ca-f233-558e-bade-f1a3994b4dda' },
+    { name: 'TikTok Male Voice 2', tag: 'Social', gender: 'male', path: '7e4254df-a3ed-5917-9146-d76e636cc6cb/assets/6ce021d8-ca81-5693-82a4-838661be8f89' },
+  ];
+  const [picked, setPicked] = useState(0);
+  const [playing, setPlaying] = useState(null);
+  // One player, created once in the browser. Playback must start inside the click itself:
+  // Safari blocks audio that starts any other way.
+  const [player] = useState(() => (typeof Audio === 'undefined' ? null : new Audio()));
+  const [lang, setLang] = useState('python');
+  const [copied, setCopied] = useState(false);
+  const voice = voices[picked];
+  const sample = base + voice.path + '/source';
+  const text = 'Welcome to Wav! This voice is one of our top picks.';
+  const python = [
+    'import requests',
+    '',
+    'url = "https://api.wav.com/api/public/v1/TextToSpeech"',
+    '',
+    'headers = {',
+    '    "Authorization": "<API_KEY>",',
+    '    "Content-Type": "application/json"',
+    '}',
+    '',
+    'payload = {',
+    '    "text": "' + text + '",',
+    '    # ' + voice.name,
+    '    "sample_audio_url": "' + sample + '",',
+    '    "gender": "' + voice.gender + '"',
+    '}',
+    '',
+    'response = requests.post(url, json=payload, headers=headers)',
+    '',
+    'print(response.json())',
+  ].join('\n');
+  const curl = [
+    'curl -X POST "https://api.wav.com/api/public/v1/TextToSpeech" \\',
+    '  -H "Authorization: <API_KEY>" \\',
+    '  -H "Content-Type: application/json" \\',
+    "  -d '{",
+    '    "text": "' + text + '",',
+    '    "sample_audio_url": "' + sample + '",',
+    '    "gender": "' + voice.gender + '"',
+    "  }'",
+  ].join('\n');
+  const code = lang === 'python' ? python : curl;
+  const pick = (i) => { setPicked(i); setCopied(false); };
+  // Each click is a new attempt. A callback from an older attempt (for example the
+  // rejected play() of a sample that was switched away from) must not touch the state.
+  const [attempt] = useState(() => ({ id: 0 }));
+  useEffect(() => () => {
+    attempt.id += 1;
+    if (player) { player.pause(); player.removeAttribute('src'); }
+  }, []);
+  const toggle = (i) => {
+    if (!player) return;
+    attempt.id += 1;
+    const mine = attempt.id;
+    const ended = () => { if (attempt.id === mine) setPlaying(null); };
+    if (playing === i) {
+      player.pause();
+      setPlaying(null);
+      return;
+    }
+    player.onended = ended;
+    player.onerror = ended;
+    player.src = base + voices[i].path + '/source';
+    const started = player.play();
+    if (started && started.catch) started.catch(ended);
+    setPlaying(i);
+  };
+  const copy = () => {
+    try {
+      navigator.clipboard.writeText(code).then(() => setCopied(true), () => {});
+    } catch (e) {}
+  };
+
+  return (
+    <>
+      <div className="wav-voices">
+        {voices.map((v, i) => (
+          <div key={v.path} className={i === picked ? 'wav-voice wav-voice-active' : 'wav-voice'}>
+            <button
+              type="button"
+              className="wav-voice-play"
+              aria-label={(playing === i ? 'Stop ' : 'Play ') + v.name}
+              onClick={() => toggle(i)}
+            >
+              <Icon icon={playing === i ? 'stop' : 'play'} iconType="solid" size={12} color="currentColor" />
+            </button>
+            <button type="button" className="wav-voice-pick" aria-pressed={i === picked} onClick={() => pick(i)}>
+              <span className="wav-voice-name">{v.name}</span>
+              <span className="wav-voice-tag">{i === picked ? 'Selected' : v.tag}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="wav-code">
+        <div className="wav-code-head">
+          <div className="wav-toggle wav-code-toggle">
+            <button
+              type="button"
+              className={lang === 'python' ? 'wav-toggle-btn wav-toggle-active' : 'wav-toggle-btn'}
+              onClick={() => { setLang('python'); setCopied(false); }}
+            >
+              Python
+            </button>
+            <button
+              type="button"
+              className={lang === 'curl' ? 'wav-toggle-btn wav-toggle-active' : 'wav-toggle-btn'}
+              onClick={() => { setLang('curl'); setCopied(false); }}
+            >
+              cURL
+            </button>
+          </div>
+          <button type="button" className="wav-btn wav-btn-ghost wav-code-copy" onClick={copy}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+        <pre className="wav-code-body"><code>{code}</code></pre>
+      </div>
+    </>
+  );
+};
+
+<TopVoices />
+
+<Tip>
+  These voices work through `sample_audio_url`, so you can swap in the URL of any clear voice recording of your own the same way.
+</Tip>
+
+---
+
 ## Try it Yourself
 
 Visit the [TextToSpeech Endpoint Explorer](/api-documentation/endpoint/TextToSpeech) to try your own text samples.
@@ -93,7 +235,7 @@ Visit the [TextToSpeech Endpoint Explorer](/api-documentation/endpoint/TextToSpe
 |----------------|---------|----------|--------------------------------------------------|
 | `text`         | String  | Yes      | The text content to convert to speech. Maximum **2,000 characters**, counted after leading and trailing whitespace is trimmed. Longer text returns a `422` error. Can include [expression tags](#expression-tags). |
 | `voice_id`     | String  | Optional      | Voice ID of the artist. Visit [Get Voices by Name](/api-documentation/endpoint/searchVoices) to get voice_id.   |
-| `sample_audio_url`  | String  | Optional       | URL of Voice you want.   |
+| `sample_audio_url`  | String  | Optional       | URL of a voice sample to speak in. Use one of the [top voices](#top-voices) or your own recording.   |
 | `sample_upload_id`  | String  | Optional       | A completed `upload_id` from the [Audio Upload](/api-documentation/upload/audioupload) flow (`POST /api/public/v2/upload_audio`) to use as the sample audio. Takes priority over `sample_audio_url`. |
 | `gender`       | String  | Yes      | Gender of the voice ("male", "female")           |
 | `webhook_url`  | String  | No       | URL to receive a callback with generated audio   |
