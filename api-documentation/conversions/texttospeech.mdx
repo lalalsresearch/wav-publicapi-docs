@@ -14,7 +14,7 @@ openapi: 'POST /v1/TextToSpeech'
   <p className="wav-pro-card-text">Text to Speech now sounds more human than ever. Add <a href="#expression-tags">expression tags</a> like <code>[angry]</code> or <code>[slow voice]</code> to your <code>text</code> to direct how each line is delivered, with up to 2,000 characters per request.</p>
   <div className="wav-highlight-box">
     <Icon icon="gift" iconType="solid" />
-    <span>Your first <strong>50 requests each day are free</strong> from January 1 to January 31, 2027, for up to <strong>1,000 characters</strong> per request</span>
+    <span>Your first <strong>50 requests each day are free</strong>, up to <strong>10 per hour</strong> (UTC), from January 1 to January 31, 2027, for up to <strong>1,000 characters</strong> per request</span>
   </div>
   <div className="wav-pro-card-actions">
     <a href="#sample-output" className="wav-btn wav-btn-primary">Give it a listen →</a>
@@ -137,18 +137,28 @@ export const TopVoices = () => {
   ].join('\n');
   const code = lang === 'python' ? python : curl;
   const pick = (i) => { setPicked(i); setCopied(false); };
+  // Each click is a new attempt. A callback from an older attempt (for example the
+  // rejected play() of a sample that was switched away from) must not touch the state.
+  const [attempt] = useState(() => ({ id: 0 }));
+  useEffect(() => () => {
+    attempt.id += 1;
+    if (player) { player.pause(); player.removeAttribute('src'); }
+  }, []);
   const toggle = (i) => {
     if (!player) return;
+    attempt.id += 1;
+    const mine = attempt.id;
+    const ended = () => { if (attempt.id === mine) setPlaying(null); };
     if (playing === i) {
       player.pause();
       setPlaying(null);
       return;
     }
-    player.onended = () => setPlaying(null);
-    player.onerror = () => setPlaying(null);
+    player.onended = ended;
+    player.onerror = ended;
     player.src = base + voices[i].path + '/source';
     const started = player.play();
-    if (started && started.catch) started.catch(() => setPlaying(null));
+    if (started && started.catch) started.catch(ended);
     setPlaying(i);
   };
   const copy = () => {
