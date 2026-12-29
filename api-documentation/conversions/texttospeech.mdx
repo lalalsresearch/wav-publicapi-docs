@@ -96,6 +96,9 @@ export const TopVoices = () => {
   ];
   const [picked, setPicked] = useState(0);
   const [playing, setPlaying] = useState(null);
+  // One player, created once in the browser. Playback must start inside the click itself:
+  // Safari blocks audio that starts any other way.
+  const [player] = useState(() => (typeof Audio === 'undefined' ? null : new Audio()));
   const [lang, setLang] = useState('python');
   const [copied, setCopied] = useState(false);
   const voice = voices[picked];
@@ -134,6 +137,20 @@ export const TopVoices = () => {
   ].join('\n');
   const code = lang === 'python' ? python : curl;
   const pick = (i) => { setPicked(i); setCopied(false); };
+  const toggle = (i) => {
+    if (!player) return;
+    if (playing === i) {
+      player.pause();
+      setPlaying(null);
+      return;
+    }
+    player.onended = () => setPlaying(null);
+    player.onerror = () => setPlaying(null);
+    player.src = base + voices[i].path + '/source';
+    const started = player.play();
+    if (started && started.catch) started.catch(() => setPlaying(null));
+    setPlaying(i);
+  };
   const copy = () => {
     try {
       navigator.clipboard.writeText(code).then(() => setCopied(true), () => {});
@@ -149,7 +166,7 @@ export const TopVoices = () => {
               type="button"
               className="wav-voice-play"
               aria-label={(playing === i ? 'Stop ' : 'Play ') + v.name}
-              onClick={() => setPlaying(playing === i ? null : i)}
+              onClick={() => toggle(i)}
             >
               <Icon icon={playing === i ? 'stop' : 'play'} iconType="solid" size={12} color="currentColor" />
             </button>
@@ -160,9 +177,6 @@ export const TopVoices = () => {
           </div>
         ))}
       </div>
-      {playing !== null && (
-        <audio key={playing} src={base + voices[playing].path + '/source'} autoPlay onEnded={() => setPlaying(null)} />
-      )}
       <div className="wav-code">
         <div className="wav-code-head">
           <div className="wav-toggle wav-code-toggle">
