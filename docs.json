@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Wav API Documentation",
   "colors": {
-    "primary": "#FF6200",
+    "primary": "#C24400",
     "light": "#FF6200",
-    "dark": "#FF6200"
+    "dark": "#C24400"
   },
   "favicon": {
     "light": "/wav-logo/favicon.png",
