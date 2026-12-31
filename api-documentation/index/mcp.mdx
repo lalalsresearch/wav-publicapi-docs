@@ -1,0 +1,166 @@
+---
+title: "MCP Server"
+description: "Use Wav from Claude, ChatGPT, Cursor, and GitHub Copilot through the Model Context Protocol (MCP)."
+icon: "plug"
+---
+
+<div className="wav-pro-card">
+  <div className="wav-hero-badges wav-badges-left">
+    <span className="wav-pro-badge">New</span>
+    <span className="wav-live"><span className="wav-live-dot" /> Live now</span>
+  </div>
+  <p className="wav-pro-card-title">Wav, inside the AI tool you <span className="wav-gradient-text">already use</span></p>
+  <p className="wav-pro-card-text">Connect the Wav MCP server once, then ask your assistant for audio generation, remixes, and more. You don't write any request code.</p>
+  <div className="wav-pro-card-actions">
+    <a href="#connect-your-tool" className="wav-btn wav-btn-primary">Connect your tool →</a>
+    <a href="https://wav.com/api-dashboard" className="wav-btn wav-btn-ghost">Open the API dashboard</a>
+  </div>
+</div>
+
+## Server URL
+
+Add this URL as a custom connector (also called a remote MCP server) in your AI tool:
+
+```text MCP server URL
+https://mcp.wav.com/mcp
+```
+
+<Note>
+  You don't paste an API key. The first time you connect, your tool opens a Wav sign-in page. Sign in and approve access to finish.
+</Note>
+
+---
+
+## Connect your tool
+
+<Tabs>
+  <Tab title="Claude">
+    <Steps>
+      <Step title="Open connector settings">
+        In Claude, go to **Settings**, then **Connectors**.
+      </Step>
+      <Step title="Add a custom connector">
+        Click **Add custom connector**. Enter `Wav` as the name and `https://mcp.wav.com/mcp` as the URL, then click **Add**.
+      </Step>
+      <Step title="Sign in">
+        Click **Connect**, sign in with your Wav account, and approve access.
+      </Step>
+    </Steps>
+
+    Using Claude Code? Run this command, then run `/mcp` and choose **wav** to sign in:
+
+    ```bash
+    claude mcp add --transport http wav https://mcp.wav.com/mcp
+    ```
+  </Tab>
+  <Tab title="ChatGPT">
+    <Steps>
+      <Step title="Open Plugins">
+        In ChatGPT on the web, go to [Plugins](https://chatgpt.com/plugins).
+      </Step>
+      <Step title="Add the server">
+        Select the plus button, then **Add custom MCP server**. Enter `Wav` as the name. Under **Connection**, enter `https://mcp.wav.com/mcp`. For authentication, choose OAuth.
+      </Step>
+      <Step title="Confirm and create">
+        Tick **I understand and want to continue**, then select **Create as a plugin**.
+      </Step>
+      <Step title="Sign in">
+        Install the plugin, sign in with your Wav account, and approve access. In a new chat, type `@` and pick Wav.
+      </Step>
+    </Steps>
+
+    <Note>
+      ChatGPT supports custom MCP servers on Business, Enterprise, and Edu plans, on the web only. In a Business workspace, only admins and owners can add one. In Enterprise and Edu, admins and owners can, and they can grant other members the **Create plugins with MCPs** permission. If you don't see **Add custom MCP server**, ask your workspace admin. See [OpenAI's guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+    </Note>
+
+    If your workspace still uses the older Apps screen, go to **Settings**, then **Apps**, then **Create**, and enter the same URL with OAuth.
+  </Tab>
+  <Tab title="Cursor">
+    <Steps>
+      <Step title="Add the server">
+        Open `~/.cursor/mcp.json`, or `.cursor/mcp.json` in your project, and add:
+
+        ```json mcp.json
+        {
+          "mcpServers": {
+            "wav": {
+              "url": "https://mcp.wav.com/mcp"
+            }
+          }
+        }
+        ```
+      </Step>
+      <Step title="Sign in">
+        Open **Cursor Settings**, then **MCP**. Next to **wav**, click the sign-in prompt, sign in with your Wav account, and approve access.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="GitHub Copilot">
+    <Steps>
+      <Step title="Add the server">
+        In VS Code, create `.vscode/mcp.json` in your project and add:
+
+        ```json mcp.json
+        {
+          "servers": {
+            "wav": {
+              "type": "http",
+              "url": "https://mcp.wav.com/mcp"
+            }
+          }
+        }
+        ```
+      </Step>
+      <Step title="Start the server and sign in">
+        Click **Start** above the server entry. When VS Code asks, sign in with your Wav account and approve access.
+      </Step>
+      <Step title="Use it in chat">
+        Open Copilot Chat in **Agent** mode. The Wav tools appear in the tools list.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+---
+
+## Try it
+
+Once connected, ask in plain language. For example:
+
+- "Generate a 30-second lo-fi track for a study video."
+- "Remix my last song as an acoustic ballad."
+- "How many Wav credits do I have left?"
+
+Your assistant picks the right Wav tool, starts the job, and returns a link to the result.
+
+---
+
+## Billing and limits
+
+- MCP requests use the same credit balance as requests made with your API key. See [Pricing](/api-documentation/index/pricing).
+- The API [rate limits](/api-documentation/utilities/ratelimits) still apply. The MCP server also limits how fast one connection can call it, and counts read-only calls separately from other calls.
+- If you hit a limit, your assistant shows how long to wait. Retry after that.
+- If you run out of credits, your assistant shows a message with a top-up link. It does not retry on its own.
+- If a monthly spending limit is enforced on your account, MCP usage counts toward it.
+
+---
+
+## Manage or disconnect
+
+Open the [API dashboard](https://wav.com/api-dashboard) and go to **Connected Apps** to see the tools connected to your account and remove any you no longer use.
+
+---
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="My tool asks for an API key">
+    Choose OAuth, or leave the key field empty. The Wav MCP server signs you in through your browser.
+  </Accordion>
+  <Accordion title="The sign-in window never opens">
+    Remove the connector, add it again with the exact URL `https://mcp.wav.com/mcp`, and allow pop-ups for your AI tool.
+  </Accordion>
+  <Accordion title="I need help">
+    Email [api@wav.com](mailto:api@wav.com) with the name of your AI tool and the error message you see.
+  </Accordion>
+</AccordionGroup>

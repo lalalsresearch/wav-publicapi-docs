@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Wav API Documentation",
   "colors": {
-    "primary": "#FF6200",
-    "light": "#FF6200",
-    "dark": "#FF6200"
+    "primary": "#0A0C0D",
+    "light": "#E4E6E8",
+    "dark": "#0A0C0D"
   },
   "favicon": {
     "light": "/wav-logo/favicon.png",
@@ -35,6 +35,12 @@
               "api-documentation/index/webhook",
               "api-documentation/index/changelog"
 
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "api-documentation/index/mcp"
             ]
           },
         
