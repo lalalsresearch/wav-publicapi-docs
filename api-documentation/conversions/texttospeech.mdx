@@ -96,8 +96,6 @@ export const TopVoices = () => {
   ];
   const [picked, setPicked] = useState(0);
   const [playing, setPlaying] = useState(null);
-  // One player, created once in the browser. Playback must start inside the click itself:
-  // Safari blocks audio that starts any other way.
   const [player] = useState(() => (typeof Audio === 'undefined' ? null : new Audio()));
   const [lang, setLang] = useState('python');
   const [copied, setCopied] = useState(false);
@@ -137,8 +135,6 @@ export const TopVoices = () => {
   ].join('\n');
   const code = lang === 'python' ? python : curl;
   const pick = (i) => { setPicked(i); setCopied(false); };
-  // Each click is a new attempt. A callback from an older attempt (for example the
-  // rejected play() of a sample that was switched away from) must not touch the state.
   const [attempt] = useState(() => ({ id: 0 }));
   useEffect(() => () => {
     attempt.id += 1;
